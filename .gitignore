@@ -3,6 +3,11 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# DataBreeder Generated Files [Persistence]
+Cadeteria.json
+Cadetes.json
+Pedidos.json
+
 *.sln
 # dotenv files
 .env

@@ -16,12 +16,25 @@ namespace CadeteriaController
         private AccesoADatosPedido ADPedidos;
         public CadeteriaController()
         {
+
+            DataBreeder dbreed = new();
+            string genPath(string pathArchivo) { return Directory.GetCurrentDirectory() + pathArchivo; };
+            string FPFCadeteria = genPath("\\Cadeteria.json");
+            string FPFCadetes = genPath("\\Cadetes.json");
+            string FPFPedidos = genPath("\\Pedidos.json");
+
+            if (!File.Exists(FPFCadeteria)) dbreed.crearJsonCadeteria(FPFCadeteria);
             ADCadeteria = new AccesoADatosCadeteria();
-            ADCadetes = new AccesoADatosCadete();
-            ADPedidos = new AccesoADatosPedido();
             cadeteria = ADCadeteria.Obtener();
-            // cadeteria.AgregarListaCadetes(ADCadetes.Obtener());
-            // cadeteria.AgregarListaPedidos(ADPedios.Obtener());
+            if (!File.Exists(FPFCadetes)) dbreed.crearJsonCadetes(FPFCadetes);
+            ADCadetes = new AccesoADatosCadete();
+            cadeteria.ListadoCadetes = ADCadetes.Obtener();
+            if (!File.Exists(FPFPedidos)) dbreed.crearJsonPedidos(FPFPedidos, cadeteria.ListadoCadetes);
+            ADPedidos = new AccesoADatosPedido();
+            cadeteria.ListadoPedidos = ADPedidos.Obtener();
+
+
+
 
         }
 
@@ -43,13 +56,13 @@ namespace CadeteriaController
             return cadeteria.Informe();
         }
 
-        [HttpPost("agregar")]
+        [HttpPost("agregarPedido")]
         public IActionResult AgregarPedido(Pedido pedido)
         {
             cadeteria.AltaPedidos(pedido);
             return NoContent();
         }
-        [HttpGet("agregarAuto")]
+        [HttpGet("agregarPedidoAuto")]
         public IActionResult AgregarPedidoAuto()
         {
             cadeteria.CargarPedidoAuto();

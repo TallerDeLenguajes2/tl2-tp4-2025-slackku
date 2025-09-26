@@ -9,21 +9,21 @@ namespace EspacioPedido
         private Cliente cliente;
         private EstadoPedido estado;
         private decimal montoAPagar;
-        private Cadete cadeteEncargado;
+        private int idCadeteEncargado;
         public int Nro { get => nro; set => nro = value; }
         public string Obs { get => obs; set => obs = value; }
         public Cliente Cliente { get => cliente; set => cliente = value; }
         public EstadoPedido Estado { get => estado; set => estado = value; }
         public decimal MontoAPagar { get => montoAPagar; set => montoAPagar = value; }
-        public Cadete CadeteEncargado { get => cadeteEncargado; set => cadeteEncargado = value; }
+        public int IdCadeteEncargado { get => idCadeteEncargado; set => idCadeteEncargado = value; }
 
         public Pedido(int nro, string obs, EstadoPedido estado, decimal montoAPagar, string nombre, string direc, string telef, string datosRef)
         {
-            this.Nro = nro;
-            this.Obs = obs;
-            this.Cliente = new Cliente(nombre, direc, telef, datosRef);
-            this.Estado = estado;
-            this.MontoAPagar = montoAPagar;
+            Nro = nro;
+            Obs = obs;
+            Cliente = new Cliente(nombre, direc, telef, datosRef);
+            Estado = estado;
+            MontoAPagar = montoAPagar;
         }
 
         public string VerDireccionCliente()

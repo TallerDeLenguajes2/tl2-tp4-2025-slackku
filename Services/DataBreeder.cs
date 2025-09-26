@@ -1,3 +1,4 @@
+using System.Text.Json;
 using EspacioCadete;
 using EspacioCadeteria;
 using EspacioPedido;
@@ -16,7 +17,6 @@ public class DataBreeder
         string telefono = $"3693654{rnd.Next(100, 999)}";
         string pp = $"{rnd.Next(400, 9000)}.{rnd.Next(10, 99)}";
         decimal precio = decimal.Parse(pp);
-        // Hacer metodos que retornen direccion y telefono random para no repetir en cada BreedData lo mismo (NO HACER)
         Pedido ped = new Pedido(nroPed, "Ninguna", EstadoPedido.Pendiente, precio, nombre, direccion, telefono, "");
         return ped;
     }
@@ -29,13 +29,81 @@ public class DataBreeder
         return new Cadeteria(nombre, telefonoCadeteria);
     }
 
-    public Cadete generarCadete()
+    public Cadete generarCadete(int idCad)
     {
         Random rnd = new();
         string nombre = nombresPersonas[rnd.Next(0, nombresPersonas.Count)];
         string direccionCad = $"{nombresCalle[rnd.Next(0, nombresCalle.Count)]} {rnd.Next(100, 999)}";
         string telefonoCad = $"3693654{rnd.Next(100, 999)}";
-        return new Cadete(0, nombre, direccionCad, telefonoCad);
+        return new Cadete(idCad, nombre, direccionCad, telefonoCad);
     }
+
+    public void crearJsonCadetes(string path)
+    {
+        Random rnd = new();
+        List<Cadete> listaCadetes = new();
+        string jsonString;
+        for (int i = 0; i < rnd.Next(1, 40); i++)
+        {
+            Cadete cadete = generarCadete(i);
+            listaCadetes.Add(cadete);
+        }
+        try
+        {
+            JsonSerializerOptions options = new JsonSerializerOptions { WriteIndented = true };
+            jsonString = JsonSerializer.Serialize(listaCadetes, options);
+        }
+        catch (Exception) { throw; }
+
+        try
+        {
+            File.WriteAllText(path, jsonString);
+        }
+        catch (Exception) { throw; }
+
+    }
+
+    public void crearJsonPedidos(string path, List<Cadete> listaCadetes)
+    {
+        Random rnd = new();
+        List<Pedido> listaPedidos = new();
+        string jsonString;
+        for (int i = 0; i < rnd.Next(5, 15); i++)
+        {
+            Pedido pedido = generarPedido(i);
+            pedido.IdCadeteEncargado = rnd.Next(0, listaCadetes.Count() - 1);
+            listaPedidos.Add(pedido);
+        }
+        try
+        {
+            JsonSerializerOptions options = new JsonSerializerOptions { WriteIndented = true };
+            jsonString = JsonSerializer.Serialize(listaPedidos, options);
+        }
+        catch (Exception) { throw; }
+        try
+        {
+            File.WriteAllText(path, jsonString);
+        }
+        catch (Exception) { throw; }
+    }
+
+    public void crearJsonCadeteria(string path)
+    {
+        Random rnd = new();
+        string jsonString;
+        Cadeteria cadeteria = generarCadeteria();
+        try
+        {
+            JsonSerializerOptions options = new JsonSerializerOptions { WriteIndented = true };
+            jsonString = JsonSerializer.Serialize(cadeteria, options);
+        }
+        catch (Exception) { throw; }
+        try
+        {
+            File.WriteAllText(path, jsonString);
+        }
+        catch (Exception) { throw; }
+    }
+
 
 }

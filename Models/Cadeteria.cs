@@ -22,19 +22,12 @@ namespace EspacioCadeteria
             this.Telefono = telefono;
             this.ListadoCadetes = new();
             this.ListadoPedidos = new();
-            int numCadetes = new Random().Next(8, 20);
-            DataBreeder dbr = new DataBreeder();
-            for (int i = 0; i < numCadetes; i++)
-            {
-                Cadete cadete = dbr.generarCadete();
-                cadete.Id = i;
-                ListadoCadetes.Add(cadete);
-            }
+
         }
 
         public decimal JornalACobrar(int idCadete)
         {
-            int pedidosEntregados = this.ListadoPedidos.FindAll(p => p.CadeteEncargado.Id.Equals(idCadete) && p.Estado.Equals(EstadoPedido.Entregado)).Count;
+            int pedidosEntregados = this.ListadoPedidos.FindAll(p => p.IdCadeteEncargado.Equals(idCadete) && p.Estado.Equals(EstadoPedido.Entregado)).Count;
             return 500 * pedidosEntregados;
         }
 
@@ -59,10 +52,12 @@ namespace EspacioCadeteria
             List<ResumenCadete> resumenesCadetes = new();
             this.ListadoCadetes.ForEach(c =>
             {
-                var pedidosEntregadosCadete = pedidosEntregados.Where(p => p.CadeteEncargado.Id == c.Id);
+                var pedidosEntregadosCadete = pedidosEntregados.Where(p => p.IdCadeteEncargado == c.Id);
 
                 ResumenCadete resumenCadete = new();
-                resumenCadete.PedidosEntregados = (from pedido in pedidosEntregados where pedido.CadeteEncargado.Id == c.Id select pedido.Nro).ToList();
+                resumenCadete.PedidosEntregados = (from pedido in pedidosEntregados
+                                                   where pedido.IdCadeteEncargado == c.Id
+                                                   select pedido.Nro).ToList();
                 int cantidadEntregada = pedidosEntregadosCadete.Count();
                 resumenCadete.CantidadPedidosRealizados = cantidadEntregada;
                 resumenCadete.CadeteId = c.Id;
@@ -80,7 +75,7 @@ namespace EspacioCadeteria
         public List<Tuple<int, int>> MostrarAsignacionPedidos()
         {
             List<Tuple<int, int>> listaAsignaciones = new();
-            this.ListadoPedidos.ForEach(p => listaAsignaciones.Add(new Tuple<int, int>(p.Nro, p.CadeteEncargado.Id)));
+            this.ListadoPedidos.ForEach(p => listaAsignaciones.Add(new Tuple<int, int>(p.Nro, p.IdCadeteEncargado)));
             return listaAsignaciones;
         }
 
@@ -89,7 +84,7 @@ namespace EspacioCadeteria
             Pedido ped = this.ListadoPedidos.Find(p => p.Nro.Equals(idPed));
             CambiarEstadoPedido(idPed, (int)EstadoPedido.Activo);
             Cadete cad = this.ListadoCadetes.Find(c => c.Id.Equals(idCad));
-            ped.CadeteEncargado = cad;
+            ped.IdCadeteEncargado = cad.Id;
         }
 
         public void EntregarPedido(int nroPedido)
@@ -107,7 +102,7 @@ namespace EspacioCadeteria
             Cadete cad = this.ListadoCadetes.Find(c => c.Id.Equals(idDestino));
             if (!ped.Equals(null) && !cad.Equals(null))
             {
-                ped.CadeteEncargado = cad;
+                ped.IdCadeteEncargado = cad.Id;
             }
         }
 
