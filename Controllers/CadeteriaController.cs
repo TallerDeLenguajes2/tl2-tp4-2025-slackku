@@ -1,3 +1,4 @@
+using EspacioAccesoDatos;
 using EspacioCadete;
 using EspacioCadeteria;
 using EspacioPedido;
@@ -9,7 +10,21 @@ namespace CadeteriaController
     [ApiController]
     public class CadeteriaController : ControllerBase
     {
-        private static Cadeteria cadeteria = new DataBreeder().generarCadeteria();
+        private Cadeteria cadeteria = new DataBreeder().generarCadeteria();
+        private AccesoADatosCadeteria ADCadeteria;
+        private AccesoADatosCadete ADCadetes;
+        private AccesoADatosPedido ADPedidos;
+        public CadeteriaController()
+        {
+            ADCadeteria = new AccesoADatosCadeteria();
+            ADCadetes = new AccesoADatosCadete();
+            ADPedidos = new AccesoADatosPedido();
+            cadeteria = ADCadeteria.Obtener();
+            // cadeteria.AgregarListaCadetes(ADCadetes.Obtener());
+            // cadeteria.AgregarListaPedidos(ADPedios.Obtener());
+
+        }
+
         [HttpGet("pedidos")]
         public ActionResult<List<Pedido>> GetPedidos()
         {
